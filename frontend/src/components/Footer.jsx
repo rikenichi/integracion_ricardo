@@ -20,12 +20,12 @@ export default function Footer() {
       <div>
         <strong>Enlaces útiles</strong>
         <Link to="/catalogo">Catálogo</Link>
-        <Link to="/mis-pedidos">Mis pedidos</Link>
-        <Link to="/tracking">Tracking</Link>
+        <Link to="/panel">Mis pedidos</Link>
+        <Link to="/panel">Seguimiento de pedidos</Link>
       </div>
       <div>
         <strong>Políticas</strong>
-        <p>Términos de uso y política de privacidad disponibles en sucursales.</p>
+        <p>Términos de uso y política de privacidad disponibles a solicitud del cliente.</p>
       </div>
     </footer>
   )

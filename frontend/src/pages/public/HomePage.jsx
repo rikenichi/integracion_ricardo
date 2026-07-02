@@ -32,9 +32,9 @@ const heroSlides = [
     imagen: '/images/banners/banner-despacho.png',
   },
   {
-    eyebrow: 'Pago seguro',
-    title: 'Paga con seguridad usando Webpay Plus',
-    text: 'Inicia el pago desde tu pedido y recibe confirmación inmediata para continuar el seguimiento.',
+    eyebrow: 'Flujo de pago integrado',
+    title: 'Pago integrado con Webpay Plus',
+    text: 'Inicia el pago desde tu pedido y recibe confirmación para continuar el seguimiento logístico.',
     cta: 'Comprar ahora',
     ctaTo: '/catalogo',
     secondary: 'Mis pedidos',
@@ -56,9 +56,9 @@ const heroSlides = [
 ]
 
 const beneficios = [
-  { titulo: 'Despacho integrado', texto: 'Cotiza tu envio antes de pagar y sigue tu pedido desde tracking.' },
-  { titulo: 'Pagos seguros', texto: 'Flujo conectado a Webpay Plus para compras B2C y B2B.' },
-  { titulo: 'Inventario conectado', texto: 'Productos, stock y precios consumidos desde el backend.' },
+  { titulo: 'Despacho integrado', texto: 'Cotiza tu envío antes de confirmar el pedido y realiza seguimiento desde el panel.' },
+  { titulo: 'Pago con Webpay Plus', texto: 'Flujo de pago integrado con Webpay Plus en ambiente de integración para B2C y B2B.' },
+  { titulo: 'Inventario en tiempo real', texto: 'Catálogo con stock y precios actualizados desde el inventario central.' },
 ]
 
 const categoriasVisuales = [

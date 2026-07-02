@@ -142,7 +142,7 @@ export default function ContactoPage() {
             <div>
               <strong>Casa matriz</strong>
               <span>Antonio Varas 666, Providencia, Santiago</span>
-              <small>5 centros de distribución a nivel nacional</small>
+              <small>Atención en Región Metropolitana · referencial</small>
             </div>
           </div>
 
@@ -168,9 +168,9 @@ export default function ContactoPage() {
           {exito ? (
             <div className="contacto-exito">
               <div className="contacto-exito-icon">✓</div>
-              <h2>¡Mensaje enviado!</h2>
+              <h2>Mensaje preparado</h2>
               <p className="text-muted">
-                Recibimos tu solicitud. Te contactaremos al correo registrado dentro de 24 horas hábiles.
+                Tu cliente de correo se abrió con el mensaje preformateado a <strong>contacto@medistock.cl</strong>. Envíalo para completar la solicitud.
               </p>
               <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary" onClick={() => setExito(false)}>
