@@ -1,0 +1,785 @@
+{
+  "info": {
+    "_postman_id": "medistock-ev3-integracion",
+    "name": "MEDISTOCK EV3 – Pruebas de Integración",
+    "description": "Colección de pruebas de integración para Evaluación Parcial 3 (ASY5131). Cubre flujos A–I sobre el backend Django desplegado localmente o en Railway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "A. Catálogo público",
+      "item": [
+        {
+          "name": "A1 – Obtener catálogo (sin autenticación)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/inventory/catalogo/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventory", "catalogo", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta es array', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "pm.test('Cada producto tiene id y nombre', () => {",
+                  "  const body = pm.response.json();",
+                  "  if (body.length > 0) {",
+                  "    pm.expect(body[0]).to.have.property('id');",
+                  "    pm.expect(body[0]).to.have.property('nombre');",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "A2 – Catálogo con filtro de búsqueda",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/inventory/catalogo/?search=paracetamol",
+              "host": ["{{base_url}}"],
+              "path": ["api", "inventory", "catalogo", ""],
+              "query": [{ "key": "search", "value": "paracetamol" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta es array', () => {",
+                  "  pm.expect(Array.isArray(pm.response.json())).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "A3 – Catálogo sin auth (negativo: endpoint privado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/perfil/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "perfil", "me", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Endpoint protegido retorna 401 sin token', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B. Autenticación",
+      "item": [
+        {
+          "name": "B1 – Registro de usuario nuevo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": {\n    \"username\": \"{{usuario_email}}\",\n    \"email\": \"{{usuario_email}}\",\n    \"password\": \"{{usuario_password}}\",\n    \"first_name\": \"Test\",\n    \"last_name\": \"EV3\"\n  },\n  \"rut\": \"12345678-9\",\n  \"telefono\": \"+56912345678\",\n  \"direccion_entrega\": {\n    \"calle\": \"Av. Test 123\",\n    \"ciudad\": \"Santiago\",\n    \"region\": \"RM\",\n    \"comuna\": \"Providencia\",\n    \"codigo_postal\": \"7500000\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/registro/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "registro", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Registro exitoso (201) o usuario ya existe (400)', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "B2 – Login con credenciales válidas",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_email}}\",\n  \"password\": \"{{usuario_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "login", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta contiene access y refresh', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('access');",
+                  "  pm.expect(body).to.have.property('refresh');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.access)  pm.environment.set('access_token',  body.access);",
+                  "if (body.refresh) pm.environment.set('refresh_token', body.refresh);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "B3 – Login con contraseña incorrecta (negativo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_email}}\",\n  \"password\": \"claveincorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "login", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login inválido retorna 401', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "B4 – Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "token", "refresh", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Refresh retorna nuevo access token', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('access');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C. Perfil / Endpoint protegido",
+      "item": [
+        {
+          "name": "C1 – Obtener perfil autenticado",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/perfil/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "perfil", "me", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Perfil tiene usuario y rut', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('usuario');",
+                  "  pm.expect(body).to.have.property('rut');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "C2 – Perfil con token inválido (negativo)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer tokeninvalido" }],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/perfil/me/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "perfil", "me", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Token inválido retorna 401', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D. Crear pedido",
+      "item": [
+        {
+          "name": "D1 – Crear pedido con producto válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"detalles\": [\n    { \"producto_id\": 1, \"cantidad\": 2 }\n  ],\n  \"tipo_despacho\": \"NORMAL\",\n  \"tipo_venta\": \"WEBPAY\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Pedido creado (201)', () => pm.response.to.have.status(201));",
+                  "pm.test('Pedido tiene id y total', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('id');",
+                  "  pm.expect(body).to.have.property('total');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('pedido_id', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "D2 – Crear pedido sin autenticación (negativo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"detalles\": [\n    { \"producto_id\": 1, \"cantidad\": 1 }\n  ],\n  \"tipo_despacho\": \"NORMAL\",\n  \"tipo_venta\": \"WEBPAY\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sin auth retorna 401', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "D3 – Listar pedidos del usuario",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de pedidos es array', () => {",
+                  "  pm.expect(Array.isArray(pm.response.json())).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "D4 – Detalle de pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/{{pedido_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", "{{pedido_id}}", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Detalle tiene estado y detalles', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('estado');",
+                  "  pm.expect(body).to.have.property('detalles');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E. Cotización de despacho",
+      "item": [
+        {
+          "name": "E1 – Cotizar despacho (modo mock)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"county_code_destino\": \"STGO\",\n  \"productos\": [\n    { \"peso\": 1, \"alto\": 10, \"ancho\": 10, \"largo\": 10, \"cantidad\": 1 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/logistics/cotizar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logistics", "cotizar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Cotización retorna 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta tiene servicios o datos de cotización', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "E2 – Cotizar sin body requerido (negativo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/logistics/cotizar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logistics", "cotizar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Body inválido retorna 400', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "F. Webpay TEST",
+      "item": [
+        {
+          "name": "F1 – Iniciar transacción Webpay",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedido_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/webpay/iniciar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "webpay", "iniciar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Webpay iniciar retorna 200 o 201', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "pm.test('Respuesta contiene url y token', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('url');",
+                  "  pm.expect(body).to.have.property('token');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.environment.set('transaction_token', body.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "F2 – Iniciar Webpay sin pedido_id (negativo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/webpay/iniciar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "webpay", "iniciar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sin pedido_id retorna 400', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "G. Resultado / confirmación pago",
+      "item": [
+        {
+          "name": "G1 – Consultar estado Webpay por token",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/payments/webpay/estado/{{transaction_token}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "webpay", "estado", "{{transaction_token}}", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Estado Webpay retorna 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta tiene pedido_id', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('pedido_id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "G2 – Commit Webpay (redirección esperada)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/webpay/commit/?token_ws={{transaction_token}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "webpay", "commit", ""],
+              "query": [{ "key": "token_ws", "value": "{{transaction_token}}" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// WebpayCommit retorna HTTP 302 (redirect a frontend).",
+                  "// Postman sigue el redirect automáticamente; se valida que no sea error 5xx.",
+                  "pm.test('Commit no retorna error de servidor', () => {",
+                  "  pm.expect(pm.response.code).to.not.be.oneOf([500, 502, 503]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "H. Detalle de pedido (post-pago)",
+      "item": [
+        {
+          "name": "H1 – Detalle de pedido con detalles de venta",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/{{pedido_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", "{{pedido_id}}", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Pedido tiene campo estado', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('estado');",
+                  "});",
+                  "pm.test('Pedido tiene detalles con producto', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.detalles).to.be.an('array');",
+                  "  if (body.detalles.length > 0) {",
+                  "    pm.expect(body.detalles[0]).to.have.property('producto');",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "H2 – Detalle pedido inexistente (negativo)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/orders/pedidos/99999/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "pedidos", "99999", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Pedido inexistente retorna 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "I. DTE / Documento tributario",
+      "item": [
+        {
+          "name": "I1 – Generar DTE para pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedido_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/dte/generar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "dte", "generar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('DTE generado (200 o 201)', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "pm.test('Respuesta tiene id de documento', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.environment.set('dte_doc_id', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "I2 – Obtener DTE por ID de documento",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/payments/dte/{{dte_doc_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "dte", "{{dte_doc_id}}", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('DTE tiene tipo_documento y monto_total', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('tipo_documento');",
+                  "  pm.expect(body).to.have.property('monto_total');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "I3 – Generar DTE sin autenticación (negativo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/dte/generar/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "dte", "generar", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sin auth retorna 401', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": []
+}
