@@ -86,13 +86,13 @@ I3  Generar DTE sin auth → 401 (caso negativo)
 Verifica que el endpoint de catálogo responde sin autenticación y retorna un array de productos. Incluye caso negativo: el endpoint de perfil sí requiere auth.
 
 ### B. Autenticación
-Registro (crea usuario nuevo o valida que ya existe), login exitoso con captura automática de tokens, login con clave incorrecta (debe retornar 401), y refresh de token.
+Registro en `/api/accounts/registro/cliente/` (crea usuario nuevo o valida que ya existe), login exitoso en `/api/accounts/login/` con captura automática de tokens, login con clave incorrecta (debe retornar 401), y refresh de token en `/api/accounts/login/refresh/`.
 
 ### C. Endpoint protegido
 Acceso al perfil con token válido (200) vs. token inválido (401).
 
 ### D. Crear pedido
-Creación de pedido con producto y despacho NORMAL + pago WEBPAY. Guarda `pedido_id` para flujos posteriores. Incluye caso negativo sin auth.
+Creación de pedido en `POST /api/orders/pedidos/` con producto y despacho NORMAL + pago WEBPAY. Guarda `pedido_id` para flujos posteriores. Listado en `GET /api/orders/pedidos/mis-pedidos/`. Incluye caso negativo sin auth.
 
 ### E. Cotización de despacho
 Cotización Chilexpress en modo mock con `county_code_destino: "STGO"` y un producto de prueba. Caso negativo con body vacío.

@@ -110,9 +110,9 @@
               "raw": "{\n  \"usuario\": {\n    \"username\": \"{{usuario_email}}\",\n    \"email\": \"{{usuario_email}}\",\n    \"password\": \"{{usuario_password}}\",\n    \"first_name\": \"Test\",\n    \"last_name\": \"EV3\"\n  },\n  \"rut\": \"12345678-9\",\n  \"telefono\": \"+56912345678\",\n  \"direccion_entrega\": {\n    \"calle\": \"Av. Test 123\",\n    \"ciudad\": \"Santiago\",\n    \"region\": \"RM\",\n    \"comuna\": \"Providencia\",\n    \"codigo_postal\": \"7500000\"\n  }\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/accounts/registro/",
+              "raw": "{{base_url}}/api/accounts/registro/cliente/",
               "host": ["{{base_url}}"],
-              "path": ["api", "accounts", "registro", ""]
+              "path": ["api", "accounts", "registro", "cliente", ""]
             }
           },
           "event": [
@@ -203,9 +203,9 @@
               "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/accounts/token/refresh/",
+              "raw": "{{base_url}}/api/accounts/login/refresh/",
               "host": ["{{base_url}}"],
-              "path": ["api", "accounts", "token", "refresh", ""]
+              "path": ["api", "accounts", "login", "refresh", ""]
             }
           },
           "event": [
@@ -246,10 +246,16 @@
               "script": {
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Perfil tiene usuario y rut', () => {",
+                  "pm.test('Perfil tiene campo rol', () => {",
                   "  const body = pm.response.json();",
-                  "  pm.expect(body).to.have.property('usuario');",
-                  "  pm.expect(body).to.have.property('rut');",
+                  "  pm.expect(body).to.have.property('rol');",
+                  "});",
+                  "pm.test('Perfil tiene datos de usuario', () => {",
+                  "  const body = pm.response.json();",
+                  "  // perfil_usuario() devuelve rol en la raíz y usuario anidado para clientes",
+                  "  const tieneUsuario = body.usuario && body.usuario.email;",
+                  "  const tieneEmail   = typeof body.email === 'string';",
+                  "  pm.expect(tieneUsuario || tieneEmail).to.be.true;",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -359,9 +365,9 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
             "url": {
-              "raw": "{{base_url}}/api/orders/pedidos/",
+              "raw": "{{base_url}}/api/orders/pedidos/mis-pedidos/",
               "host": ["{{base_url}}"],
-              "path": ["api", "orders", "pedidos", ""]
+              "path": ["api", "orders", "pedidos", "mis-pedidos", ""]
             }
           },
           "event": [
