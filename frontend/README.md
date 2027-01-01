@@ -1,5 +1,8 @@
 # MEDISTOCK — Frontend
 
+> **Nota de vigencia — versión individual:** este documento se conserva como referencia técnica de una versión anterior de MediStock. El frontend de este repositorio está en `frontend/`, no en `medistockFrontEnd/`. La vitrina Farmacia Cruz Amarilla pertenece a la [versión modular](https://github.com/rikenichi/integraci-n_v4/tree/main/farmaciaCruzAmarilla) y no está incluida aquí. Las instrucciones vigentes para la ejecución local se encuentran en el [README principal](../README.md); para el alcance de rutas y funcionalidades consultar [DOCUMENTACION_FRONTEND.md](DOCUMENTACION_FRONTEND.md) y las [rutas reales del backend](../backend/medistock_backend/urls.py). Las secciones heredadas de abajo no garantizan disponibilidad de todos los endpoints o despliegues.
+
+
 E-commerce y panel de gestión para **MEDISTOCK**, distribuidora de insumos médicos en Chile. Esta app es el frontend principal del sistema: cubre catálogo público, carrito, checkout con Webpay, paneles operativos por rol (administrador, ejecutivo, operador, analista) y portal de cliente B2B/B2C.
 
 Es **una de dos apps frontend** del repositorio. La otra, [`../farmaciaCruzAmarilla/`](../farmaciaCruzAmarilla/), es una vitrina externa que consume el mismo API público.
